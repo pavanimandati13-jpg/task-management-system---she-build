@@ -1,0 +1,533 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Management System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    color: #263247;
+}
+
+header {
+    background: #243b70;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 { font-size: 23px; }
+
+.container {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.welcome p { color: #718096; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.stat, .panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.stat p {
+    color: #718096;
+    margin-bottom: 12px;
+}
+
+.stat h2 { font-size: 29px; }
+
+.panel { margin-bottom: 25px; }
+
+.panel h2 {
+    margin-bottom: 18px;
+    font-size: 20px;
+}
+
+form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce2ec;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.full { grid-column: 1 / -1; }
+
+button {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.primary {
+    background: #3157a4;
+    color: white;
+}
+
+.primary:hover { background: #243b70; }
+
+.secondary {
+    background: #e9edf5;
+    color: #263247;
+}
+
+.delete {
+    background: #fee2e2;
+    color: #c62828;
+}
+
+.edit {
+    background: #e0eaff;
+    color: #244c91;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.filters input, .filters select {
+    flex: 1;
+    min-width: 150px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+th, td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf0f5;
+    text-align: left;
+    font-size: 14px;
+}
+
+th { color: #718096; }
+
+.status, .priority {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.Pending { background: #fff2d5; color: #9b6900; }
+.InProgress { background: #e0eaff; color: #2855a0; }
+.Completed { background: #dcfce7; color: #16803d; }
+
+.Low { background: #e5f5eb; color: #16803d; }
+.Medium { background: #fff2d5; color: #9b6900; }
+.High { background: #fee2e2; color: #c62828; }
+
+.actions {
+    display: flex;
+    gap: 7px;
+}
+
+.message {
+    margin: 12px 0;
+    font-size: 14px;
+    color: #3157a4;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #718096;
+}
+
+@media(max-width: 700px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    form { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+    header { padding: 18px 20px; }
+}
+
+@media(max-width: 380px) {
+    .stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>📋 Task Management System</h2>
+    <span>Dashboard</span>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome to Your Dashboard</h1>
+        <p>Manage your tasks efficiently in one place.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Total Tasks</p>
+            <h2 id="total">0</h2>
+        </div>
+        <div class="stat">
+            <p>Pending</p>
+            <h2 id="pending">0</h2>
+        </div>
+        <div class="stat">
+            <p>In Progress</p>
+            <h2 id="progress">0</h2>
+        </div>
+        <div class="stat">
+            <p>Completed</p>
+            <h2 id="completed">0</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 id="formTitle">Add New Task</h2>
+
+        <form id="taskForm">
+            <input id="title" type="text"
+                placeholder="Task Title *" required>
+
+            <select id="priority">
+                <option value="Low">Low Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="High">High Priority</option>
+            </select>
+
+            <textarea id="description"
+                class="full"
+                placeholder="Task Description"></textarea>
+
+            <select id="status">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <input id="dueDate" type="date">
+
+            <button type="submit" class="primary full" id="submitBtn">
+                + Add Task
+            </button>
+            <button type="button" class="secondary full"
+                id="cancelBtn" hidden onclick="resetForm()">
+                Cancel Edit
+            </button>
+        </form>
+
+        <p id="message" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h2>All Tasks</h2>
+
+        <div class="filters">
+            <input type="search" id="search"
+                placeholder="Search tasks...">
+
+            <select id="filterStatus">
+                <option value="">All Statuses</option>
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="taskList">
+                    <tr><td colspan="6">Loading tasks...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Task Management System | Built with Node.js, Express & MongoDB
+</footer>
+
+<script>
+const API = "/api/tasks";
+
+let tasks = [];
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text, error = false) {
+    $("message").textContent = text;
+    $("message").style.color = error ? "#c62828" : "#16803d";
+}
+
+async function request(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers
+        }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+    }
+
+    return data;
+}
+
+function getTaskArray(data) {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.tasks)) return data.tasks;
+    if (Array.isArray(data.data)) return data.data;
+    return [];
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function updateStats() {
+    $("total").textContent = tasks.length;
+    $("pending").textContent =
+        tasks.filter(t => t.status === "Pending").length;
+    $("progress").textContent =
+        tasks.filter(t => t.status === "In Progress").length;
+    $("completed").textContent =
+        tasks.filter(t => t.status === "Completed").length;
+}
+
+function renderTasks() {
+    updateStats();
+
+    const search = $("search").value.toLowerCase();
+    const filter = $("filterStatus").value;
+
+    const filtered = tasks.filter(t =>
+        (t.title || "").toLowerCase().includes(search) &&
+        (!filter || t.status === filter)
+    );
+
+    $("taskList").innerHTML = "";
+
+    if (!filtered.length) {
+        $("taskList").innerHTML =
+            '<tr><td colspan="6">No tasks found.</td></tr>';
+        return;
+    }
+
+    filtered.forEach(task => {
+        const statusClass = task.status.replace(" ", "");
+        const due = task.dueDate
+            ? new Date(task.dueDate).toLocaleDateString()
+            : "-";
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${escapeHTML(task.title)}</td>
+            <td>${escapeHTML(task.description || "-")}</td>
+            <td><span class="priority ${task.priority}">
+                ${escapeHTML(task.priority)}</span></td>
+            <td><span class="status ${statusClass}">
+                ${escapeHTML(task.status)}</span></td>
+            <td>${due}</td>
+            <td>
+                <div class="actions">
+                    <button class="edit" data-action="edit"
+                        data-id="${escapeHTML(task._id)}">Edit</button>
+                    <button class="delete" data-action="delete"
+                        data-id="${escapeHTML(task._id)}">Delete</button>
+                </div>
+            </td>
+        `;
+
+        $("taskList").appendChild(tr);
+    });
+}
+
+async function loadTasks() {
+    try {
+        const data = await request(API);
+        tasks = getTaskArray(data);
+        renderTasks();
+    } catch (error) {
+        $("taskList").innerHTML =
+            '<tr><td colspan="6">Unable to load tasks. Check your API.</td></tr>';
+        showMessage(error.message, true);
+    }
+}
+
+$("taskForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const taskData = {
+        title: $("title").value.trim(),
+        description: $("description").value.trim(),
+        priority: $("priority").value,
+        status: $("status").value,
+        dueDate: $("dueDate").value || null
+    };
+
+    if (!taskData.title) return;
+
+    try {
+        if (editingId) {
+            await request(`${API}/${encodeURIComponent(editingId)}`, {
+                method: "PATCH",
+                body: JSON.stringify(taskData)
+            });
+            showMessage("Task updated successfully!");
+        } else {
+            await request(API, {
+                method: "POST",
+                body: JSON.stringify(taskData)
+            });
+            showMessage("Task added successfully!");
+        }
+
+        resetForm();
+        await loadTasks();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+$("taskList").addEventListener("click", async function(e) {
+    const button = e.target.closest("button[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const action = button.dataset.action;
+
+    const task = tasks.find(t => t._id === id);
+    if (!task) return;
+
+    if (action === "edit") {
+        editingId = id;
+
+        $("title").value = task.title || "";
+        $("description").value = task.description || "";
+        $("priority").value = task.priority || "Medium";
+        $("status").value = task.status || "Pending";
+        $("dueDate").value = task.dueDate
+            ? new Date(task.dueDate).toISOString().slice(0, 10)
+            : "";
+
+        $("formTitle").textContent = "Edit Task";
+        $("submitBtn").textContent = "Update Task";
+        $("cancelBtn").hidden = false;
+
+        $("title").focus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    if (action === "delete") {
+        if (!confirm("Are you sure you want to delete this task?")) return;
+
+        try {
+            await request(`${API}/${encodeURIComponent(id)}`, {
+                method: "DELETE"
+            });
+
+            showMessage("Task deleted successfully!");
+            if (editingId === id) resetForm();
+            await loadTasks();
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+});
+
+function resetForm() {
+    $("taskForm").reset();
+    editingId = null;
+    $("formTitle").textContent = "Add New Task";
+    $("submitBtn").textContent = "+ Add Task";
+    $("cancelBtn").hidden = true;
+}
+
+$("search").addEventListener("input", renderTasks);
+$("filterStatus").addEventListener("change", renderTasks);
+
+loadTasks();
+</script>
+
+</body>
+</html>
